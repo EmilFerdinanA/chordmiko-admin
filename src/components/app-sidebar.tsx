@@ -25,6 +25,7 @@ import {
   FileIcon,
   CommandIcon,
   Music2,
+  UserRound,
 } from "lucide-react";
 
 const data = {
@@ -36,6 +37,7 @@ const data = {
   navMain: [
     { title: "Dashboard", url: "/", icon: <LayoutDashboardIcon /> },
     { title: "Songs", url: "songs", icon: <Music2 /> },
+    { title: "Artists", url: "artists", icon: <UserRound /> },
   ],
   navClouds: [
     {
