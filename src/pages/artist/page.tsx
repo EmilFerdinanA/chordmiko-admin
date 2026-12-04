@@ -126,7 +126,7 @@ const Artist = () => {
       </div>
 
       <div className="px-4 lg:px-6">
-        <DataTable columns={columns} data={data || []} />
+        <DataTable columns={columns} data={data?.data || []} />
       </div>
     </>
   );

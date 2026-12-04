@@ -1,7 +1,5 @@
-import { DataTable } from "@/components/data-table";
-import data from "./data.json";
-import { useEffect, useState } from "react";
-import { SongsService } from "@/service/songs/songs.service";
+import { DataTable } from "@/components/data-table/data-table";
+import { useState } from "react";
 import {
   Dialog,
   DialogClose,
@@ -17,22 +15,25 @@ import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { PlusIcon } from "lucide-react";
 import { Textarea } from "@/components/ui/textarea";
+import {
+  Combobox,
+  ComboboxContent,
+  ComboboxEmpty,
+  ComboboxInput,
+  ComboboxItem,
+  ComboboxList,
+} from "@/components/ui/combobox";
+import { useQuery } from "@tanstack/react-query";
+import { artistQuery } from "@/service/artist/artist.query";
 
 const Songs = () => {
   const [openDialog, setOpenDialog] = useState(false);
 
-  useEffect(() => {
-    const fetchSongs = async () => {
-      const res = await SongsService.getAllSongs();
-      console.log(res, "ini response");
-    };
-
-    fetchSongs();
-  }, []);
+  const { data } = useQuery(artistQuery.getAll());
 
   return (
     <>
-      <div className="px-4 lg:px-6">
+      <div>
         <div className="flex items-center justify-end px-4 lg:px-6">
           <div className="flex items-center gap-2">
             <Button
@@ -61,7 +62,19 @@ const Songs = () => {
                 </Field>
                 <Field>
                   <Label htmlFor="artist">Artist</Label>
-                  <Input id="artist" name="artist" placeholder="Artist name" />
+                  <Combobox items={data}>
+                    <ComboboxInput placeholder="Select a artist" />
+                    <ComboboxContent>
+                      <ComboboxEmpty>No artist found.</ComboboxEmpty>
+                      <ComboboxList>
+                        {(item) => (
+                          <ComboboxItem key={item} value={item}>
+                            {item.name}
+                          </ComboboxItem>
+                        )}
+                      </ComboboxList>
+                    </ComboboxContent>
+                  </Combobox>
                 </Field>
                 <Field>
                   <Label htmlFor="slug">Slug</Label>
@@ -102,7 +115,7 @@ const Songs = () => {
         </Dialog>
       </div>
       <div className="px-4 lg:px-6">
-        <DataTable data={data} />
+        <DataTable data={[]} columns={[]} />
       </div>
     </>
   );
