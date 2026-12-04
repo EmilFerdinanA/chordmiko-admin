@@ -39,8 +39,6 @@ export function DataTable<TData extends RowData>({
     onPaginationChange: setPagination,
   });
 
-  console.log(table.state.pagination.pageIndex, "page count");
-
   return (
     <>
       <div className="overflow-hidden rounded-md border">

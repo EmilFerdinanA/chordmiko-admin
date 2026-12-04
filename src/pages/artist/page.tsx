@@ -14,7 +14,7 @@ import { Label } from "@/components/ui/label";
 import { ArtistService } from "@/service/artist/artist.service";
 import { PlusIcon } from "lucide-react";
 import { useState } from "react";
-import { columns } from "./columns";
+import { getColumns } from "./columns";
 import { DataTable } from "./data-table";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useForm, type SubmitHandler } from "react-hook-form";
@@ -37,6 +37,10 @@ const Artist = () => {
     defaultValues: { name: "" },
   });
 
+  const columns = getColumns({
+    onDelete: (row) => deleteArtistMutation.mutate(row.id),
+  });
+
   const { data } = useQuery(artistQuery.getAll());
 
   const createArtistMutation = useMutation({
@@ -44,6 +48,13 @@ const Artist = () => {
     onSuccess: () => {
       reset();
       setOpenDialog(false);
+      queryClient.invalidateQueries({ queryKey: artistQuery.lists() });
+    },
+  });
+
+  const deleteArtistMutation = useMutation({
+    mutationFn: ArtistService.delete,
+    onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: artistQuery.lists() });
     },
   });
