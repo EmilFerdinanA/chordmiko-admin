@@ -16,36 +16,40 @@ import { PlusIcon } from "lucide-react";
 import { useState } from "react";
 import { columns } from "./columns";
 import { DataTable } from "./data-table";
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
+import { useForm, type SubmitHandler } from "react-hook-form";
+import { queryClient } from "@/lib/tanstack-query/queryClient";
+import { artistQuery } from "@/service/artist/artist.query";
+
+type FormValues = {
+  name: string;
+};
 
 const Artist = () => {
   const [openDialog, setOpenDialog] = useState(false);
 
-  const [artistData, setArtistData] = useState({
-    name: "",
+  const {
+    register,
+    handleSubmit,
+    reset,
+    formState: { errors },
+  } = useForm<FormValues>({
+    defaultValues: { name: "" },
   });
 
-  const { data } = useQuery({
-    queryKey: ["artistData"],
-    queryFn: ArtistService.getAll,
-  });
+  const { data } = useQuery(artistQuery.getAll());
 
-  const handleInputChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const { name, value } = event.target;
-    setArtistData((prevData) => ({
-      ...prevData,
-      [name]: value,
-    }));
-  };
-
-  const handleCreateArtist = async (event: any) => {
-    event.preventDefault();
-    try {
-      await ArtistService.create(artistData);
+  const createArtistMutation = useMutation({
+    mutationFn: ArtistService.create,
+    onSuccess: () => {
+      reset();
       setOpenDialog(false);
-    } catch (error) {
-      console.error("Error creating artist:", error);
-    }
+      queryClient.invalidateQueries({ queryKey: artistQuery.lists() });
+    },
+  });
+
+  const onSubmit: SubmitHandler<FormValues> = (data) => {
+    createArtistMutation.mutate(data);
   };
 
   return (
@@ -64,7 +68,7 @@ const Artist = () => {
           </div>
         </div>
         <Dialog open={openDialog} onOpenChange={setOpenDialog}>
-          <form onSubmit={handleCreateArtist}>
+          <form id="artist-form" onSubmit={handleSubmit(onSubmit)}>
             <DialogContent className="sm:max-w-lg">
               <DialogHeader>
                 <DialogTitle>Create Artist</DialogTitle>
@@ -76,13 +80,18 @@ const Artist = () => {
                 <Field>
                   <Label htmlFor="name">Name</Label>
                   <Input
-                    id="name"
-                    name="name"
+                    form="artist-form"
                     placeholder="Artist name"
-                    value={artistData.name}
-                    onChange={handleInputChange}
+                    {...register("name", {
+                      required: "Artist name is required",
+                    })}
                   />
                 </Field>
+                {errors.name && (
+                  <p className="text-sm text-destructive">
+                    {errors.name.message}
+                  </p>
+                )}
               </FieldGroup>
               <DialogFooter>
                 <DialogClose
@@ -93,9 +102,9 @@ const Artist = () => {
                   }
                 />
                 <Button
-                  onClick={handleCreateArtist}
                   className="cursor-pointer"
                   type="submit"
+                  form="artist-form"
                 >
                   Create Artist
                 </Button>

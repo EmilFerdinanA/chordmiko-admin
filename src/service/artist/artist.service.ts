@@ -2,8 +2,8 @@ import { httpClient } from "@/lib/axios/httpClient";
 import type { IArtist } from "./artist.type";
 
 export const ArtistService = {
-  getAll: async (): Promise<IArtist[]> => {
-    const response = await httpClient.get("artists");
+  getAll: async (params: any): Promise<IArtist[]> => {
+    const response = await httpClient.get("artists", { params });
     return response.data;
   },
   create: async (artistData: any) => {

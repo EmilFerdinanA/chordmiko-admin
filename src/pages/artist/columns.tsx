@@ -17,6 +17,7 @@ const columnHelper = createColumnHelper<DataTableFeatures, IArtist>();
 export const columns = columnHelper.columns([
   columnHelper.display({
     header: "No.",
+    size: 40,
     cell: ({ row }) => row.index + 1,
   }),
   columnHelper.accessor("name", {
