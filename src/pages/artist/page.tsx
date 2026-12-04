@@ -14,12 +14,20 @@ import { Label } from "@/components/ui/label";
 import { ArtistService } from "@/service/artist/artist.service";
 import { PlusIcon } from "lucide-react";
 import { useState } from "react";
+import { columns } from "./columns";
+import { DataTable } from "./data-table";
+import { useQuery } from "@tanstack/react-query";
 
 const Artist = () => {
   const [openDialog, setOpenDialog] = useState(false);
 
   const [artistData, setArtistData] = useState({
     name: "",
+  });
+
+  const { data } = useQuery({
+    queryKey: ["artistData"],
+    queryFn: ArtistService.getAll,
   });
 
   const handleInputChange = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -41,8 +49,8 @@ const Artist = () => {
   };
 
   return (
-    <div>
-      <div className="px-4 lg:px-6">
+    <>
+      <div>
         <div className="flex items-center justify-end px-4 lg:px-6">
           <div className="flex items-center gap-2">
             <Button
@@ -96,7 +104,11 @@ const Artist = () => {
           </form>
         </Dialog>
       </div>
-    </div>
+
+      <div className="px-4 lg:px-6">
+        <DataTable columns={columns} data={data || []} />
+      </div>
+    </>
   );
 };
 
