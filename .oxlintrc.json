@@ -5,6 +5,7 @@
   "rules": {
     "@tanstack/query/exhaustive-deps": "error",
     "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
+    "react/only-export-components": ["warn", { "allowConstantExport": true }],
+    "@tanstack/query/prefer-query-options": "error"
   }
 }

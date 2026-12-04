@@ -6,7 +6,7 @@ import { queryClient } from "./lib/tanstack-query/queryClient";
 function App() {
   return (
     <QueryClientProvider client={queryClient}>
-      <RouterProvider router={router} />;
+      <RouterProvider router={router} />
     </QueryClientProvider>
   );
 }
