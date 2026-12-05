@@ -8,18 +8,17 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Field, FieldGroup } from "@/components/ui/field";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { FieldGroup } from "@/components/ui/field";
 import { ArtistService } from "@/service/artist/artist.service";
 import { PlusIcon } from "lucide-react";
-import { useState } from "react";
+import { useId, useState } from "react";
 import { getColumns } from "./columns";
 import { DataTable } from "./data-table";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { useForm, type SubmitHandler } from "react-hook-form";
+import { FormProvider, useForm, type SubmitHandler } from "react-hook-form";
 import { queryClient } from "@/lib/tanstack-query/queryClient";
 import { artistQuery } from "@/service/artist/artist.query";
+import FormInput from "@/components/forms/form-input";
 
 type FormValues = {
   name: string;
@@ -28,12 +27,8 @@ type FormValues = {
 const Artist = () => {
   const [openDialog, setOpenDialog] = useState(false);
 
-  const {
-    register,
-    handleSubmit,
-    reset,
-    formState: { errors },
-  } = useForm<FormValues>({
+  const formId = useId();
+  const methods = useForm<FormValues>({
     defaultValues: { name: "" },
   });
 
@@ -46,7 +41,7 @@ const Artist = () => {
   const createArtistMutation = useMutation({
     mutationFn: ArtistService.create,
     onSuccess: () => {
-      reset();
+      methods.reset();
       setOpenDialog(false);
       queryClient.invalidateQueries({ queryKey: artistQuery.lists() });
     },
@@ -79,49 +74,42 @@ const Artist = () => {
           </div>
         </div>
         <Dialog open={openDialog} onOpenChange={setOpenDialog}>
-          <form id="artist-form" onSubmit={handleSubmit(onSubmit)}>
-            <DialogContent className="sm:max-w-lg">
-              <DialogHeader>
-                <DialogTitle>Create Artist</DialogTitle>
-                <DialogDescription>
-                  Fill in the details for the new artist.
-                </DialogDescription>
-              </DialogHeader>
-              <FieldGroup>
-                <Field>
-                  <Label htmlFor="name">Name</Label>
-                  <Input
-                    form="artist-form"
-                    placeholder="Artist name"
-                    {...register("name", {
-                      required: "Artist name is required",
-                    })}
+          <FormProvider {...methods}>
+            <form id={formId} onSubmit={methods.handleSubmit(onSubmit)}>
+              <DialogContent className="sm:max-w-lg">
+                <DialogHeader>
+                  <DialogTitle>Create Artist</DialogTitle>
+                  <DialogDescription>
+                    Fill in the details for the new artist.
+                  </DialogDescription>
+                </DialogHeader>
+                <FieldGroup>
+                  <FormInput
+                    form={formId}
+                    name="name"
+                    label="Original Key"
+                    placeholder="Original key..."
                   />
-                </Field>
-                {errors.name && (
-                  <p className="text-sm text-destructive">
-                    {errors.name.message}
-                  </p>
-                )}
-              </FieldGroup>
-              <DialogFooter>
-                <DialogClose
-                  render={
-                    <Button className="cursor-pointer" variant="outline">
-                      Cancel
-                    </Button>
-                  }
-                />
-                <Button
-                  className="cursor-pointer"
-                  type="submit"
-                  form="artist-form"
-                >
-                  Create Artist
-                </Button>
-              </DialogFooter>
-            </DialogContent>
-          </form>
+                </FieldGroup>
+                <DialogFooter>
+                  <DialogClose
+                    render={
+                      <Button className="cursor-pointer" variant="outline">
+                        Cancel
+                      </Button>
+                    }
+                  />
+                  <Button
+                    form={formId}
+                    className="cursor-pointer"
+                    type="submit"
+                  >
+                    Create Artist
+                  </Button>
+                </DialogFooter>
+              </DialogContent>
+            </form>
+          </FormProvider>
         </Dialog>
       </div>
 
